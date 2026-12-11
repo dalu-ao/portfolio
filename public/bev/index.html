@@ -344,6 +344,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   #detail .bot .nav{gap:30px}
   #detail .bot .sym{font-size:30px;line-height:1}
   #d-story{display:block;font-size:12px;letter-spacing:.06em;padding:8px 0}
+  #detail.nodesc #d-story{display:none}   /* no words for this piece: no button */
   /* the story sheet */
   #detail .left .rv:last-child{position:absolute;left:0;right:0;bottom:0;z-index:5;max-height:66dvh;overflow-y:auto;padding:24px 18px calc(74px + env(safe-area-inset-bottom));
     background:color-mix(in srgb,var(--bgc,#111) 78%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
@@ -512,7 +513,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   <div class="dmeta fade"><dl id="d-meta"></dl><div class="buy" id="d-buybox"></div></div>
   <div class="bot fade">
     <div class="nav"><button id="d-prev" class="sym" aria-label="Previous">←</button><button id="d-next" class="sym" aria-label="Next">→</button></div>
-    <a class="pill up" id="d-buy" href="#">Enquire</a><button id="d-story" class="up" aria-expanded="false">Story +</button>
+    <a class="pill up" id="d-buy" href="#">Enquire</a><button id="d-story" class="up" aria-expanded="false">More +</button>
   </div>
 </section>
 
@@ -1158,7 +1159,7 @@ function fill(i){
   const a = ART[i];
   document.getElementById('d-idx').textContent = `${pad(i)} / ${pad(N-1)}`;
   const dt = document.getElementById('d-title'); dt.dataset.text = a.title; dt.dataset.shuffle = 0; ransom(dt, true);
-  tm(document.getElementById('d-desc'), a.desc || 'Words for this piece coming soon.'); fitDesc();
+  tm(document.getElementById('d-desc'), a.desc || ''); detail.classList.toggle('nodesc', !a.desc); fitDesc();
   document.getElementById('d-meta').innerHTML =
     [['Type',a.type],['Dimension',a.size],[a.type==='Print'?'Price':'Original',a.price],['Prints',a.id==='lilies'?'—':PRINTS]]
     .map(([k,v])=>`<div><dt class="up">${k}</dt><dd class="tm">${v}</dd></div>`).join('');
@@ -1294,7 +1295,7 @@ function tiltDetail(dt){
   bgs.forEach(b=>b.style.transform = `translate(${bx}px,${by}px) scale(1.15)`);
 }
 const dStory = document.getElementById('d-story');
-const setStory = o=>{ detail.classList.toggle('story', o); dStory.textContent = o ? 'Close −' : 'Story +'; dStory.setAttribute('aria-expanded', o); };
+const setStory = o=>{ detail.classList.toggle('story', o); dStory.textContent = o ? 'Close −' : 'More +'; dStory.setAttribute('aria-expanded', o); };
 dStory.onclick = ()=>{ Sound.brush(1, .7); setStory(!detail.classList.contains('story')); };
 { // swipe the painting left/right on phones
   const art = detail.querySelector('.art'); let sx = null, sy = 0;
