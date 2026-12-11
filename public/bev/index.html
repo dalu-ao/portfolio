@@ -167,6 +167,7 @@ body.dl #stage,body.dl .view.open,body.dl #list,body.dl #about{visibility:hidden
 #about .wrap{position:absolute;inset:90px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6vw;align-items:end}
 #about img:not(.lbg){width:100%;max-height:calc(100vh - 140px);object-fit:cover;filter:grayscale(1) contrast(1.05)}
 #about{color:var(--fg,var(--ink))}
+#about.light .lbg.on{opacity:.3}   /* a light photo: keep its blurred backdrop faint so the dark text stays readable */
 #about img:not(.lbg){box-shadow:0 40px 80px -30px rgba(0,0,0,.45)}
 #about .pill:hover{background:var(--fg,var(--ink));color:var(--bgc,var(--paper))}
 #about h3{font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.6vw,60px);line-height:1.12;color:inherit;margin-bottom:32px;letter-spacing:-.01em}
@@ -478,9 +479,9 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 
 <section id="list"><img class="lbg" alt=""><img class="lbg" alt=""><div class="lgrain"></div><ul></ul><div class="lspace"></div><div class="peek"><img alt=""></div></section>
 
-<section id="about"><img class="lbg on" src="img/beverly-sm.webp" alt=""><div class="lgrain"></div>
+<section id="about"><img class="lbg on" src="img/beverly-sm.webp?v=2" alt=""><div class="lgrain"></div>
   <div class="wrap">
-    <img src="img/beverly.webp" alt="Beverly Amuchie">
+    <img src="img/beverly.webp?v=2" alt="Beverly Amuchie">
     <div>
       <h3><span class="rn rough-sm" data-text="Art, fashion and storytelling, colliding." data-box=".07" data-rot="3" data-jit=".04"></span></h3>
       <p class="tm">I’m Beverly, a Nigerian artist and digital creator, born in Maryland but raised in Nigeria. My work is deeply inspired by the rich culture, music, and fashion that shaped my upbringing, blending nostalgia with modern influences to create something uniquely personal yet universal.</p>
@@ -1341,7 +1342,7 @@ function setView(v, quiet){
   if(v==='paintings' || v==='prints') openColl(v); else document.getElementById('coll').classList.remove('open');
   if(v!=='index') hideBand();
   if(v==='list' && MOB()){ list.scrollTop = 0; lOn = null; requestAnimationFrame(listScroll); }
-  if(v==='about'){ softSrc(about.querySelector('.lbg'), 'img/beverly-sm.webp'); tone('img/beverly-sm.webp').then(t=>setViewChrome(t)); }
+  if(v==='about'){ softSrc(about.querySelector('.lbg'), 'img/beverly-sm.webp?v=2'); tone('img/beverly-sm.webp?v=2').then(t=>setViewChrome(t)); }
   else if(v!=='paintings' && v!=='prints') setViewChrome(null);
   coverCheck();
   if(!quiet) Sound.play('book', .55);
@@ -1485,7 +1486,7 @@ document.getElementById('toCommission').onclick = ()=>{ Sound.unlock(); setView(
 document.getElementById('toCommission').addEventListener('pointerenter', e=>{ const r = e.currentTarget.querySelector('.rn'); r.dataset.shuffle = (+r.dataset.shuffle||0)+1; ransom(r, true); Sound.tick(); });
 document.getElementById('cm-files').addEventListener('change', e=>{ document.getElementById('cm-list').textContent = [...e.target.files].map(f=>f.name).join(' · '); });
 document.querySelectorAll('.view .rn').forEach(el=>ransom(el));
-tone('img/beverly-sm.webp').then(t=>{ const light = t.L > .7; about.style.setProperty('--fg', light ? '#111' : '#fff'); about.style.setProperty('--bgc', light ? '#fff' : '#111'); }); document.querySelectorAll('.view .tm').forEach(el=>tm(el));
+tone('img/beverly-sm.webp?v=2').then(t=>{ const light = t.L > .7; about.classList.toggle('light', light); about.style.setProperty('--fg', light ? '#111' : '#fff'); about.style.setProperty('--bgc', light ? '#fff' : '#111'); }); document.querySelectorAll('.view .tm').forEach(el=>tm(el));
 
 requestAnimationFrame(frame);
 </script>
