@@ -121,7 +121,14 @@ body.dl #stage,body.dl .view.open,body.dl #list,body.dl #about{visibility:hidden
 #detail .bot{bottom:22px;align-items:flex-end}
 #detail .left{position:absolute;left:22px;top:120px;width:var(--L)}
 #detail h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,76px);line-height:1.08;letter-spacing:-.01em;margin-bottom:26px}
-#detail .desc{line-height:1.75;opacity:.9;max-height:44vh;overflow:auto;padding-right:8px}
+#detail .desc{line-height:1.75;opacity:.9;max-height:44vh;overflow:auto;padding-right:8px;scrollbar-width:none}
+#detail .desc::-webkit-scrollbar{display:none}
+#detail .rv > #d-more{display:none;margin-top:10px;font-size:11px;letter-spacing:.08em;opacity:.75;padding:4px 0;transition:opacity .3s,transform .9s var(--out)}
+#detail .rv > #d-more:hover{opacity:1}
+#detail .rv > #d-more.on{display:block}
+@media (max-width:699px){ #detail .rv > #d-more{display:none !important} }
+/* a story too long even at the smallest size: soft fade at the bottom says "there's more", gone once read to the end */
+#detail .desc.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
 #detail .dmeta{position:absolute;right:22px;bottom:72px;width:var(--M);display:grid;gap:30px;--chipbg:var(--fg,#fff);--chipfg:var(--bgc,#000)}
 #detail .dmeta dl{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;font-size:clamp(15px,1.3vw,19px)}
 #detail .dmeta dt{opacity:.6;margin-bottom:6px;font-size:12px}
@@ -499,7 +506,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   <div class="top fade"><span id="d-idx"></span><button id="d-close" class="sym" aria-label="Close">×</button></div>
   <div class="left">
     <div class="rv"><h2><span class="rn rough-sm" id="d-title" data-box=".12" data-rot="4" data-jit=".05"></span></h2></div>
-    <div class="rv"><p class="desc tm" id="d-desc"></p></div>
+    <div class="rv"><p class="desc tm" id="d-desc"></p><button id="d-more" class="up" aria-label="Read more of the story">More ↓</button></div>
   </div>
   <div class="art"><img id="d-img" alt=""></div>
   <div class="dmeta fade"><dl id="d-meta"></dl><div class="buy" id="d-buybox"></div></div>
@@ -695,6 +702,30 @@ function tm(el, text){
   }).join('')+'</span>').join(' ');
 }
 const tmAll = () => document.querySelectorAll('.tm').forEach(el=>tm(el));
+/* desktop story column: use all the room down to the arrows, then step the type down (13px → 11px)
+   so the whole story fits; only if it still doesn't, it scrolls with a soft fade instead of a scrollbar */
+function fitDesc(){
+  const d = document.getElementById('d-desc');
+  if(!d) return;
+  const more = document.getElementById('d-more');
+  d.style.fontSize = d.style.lineHeight = d.style.maxHeight = ''; d.classList.remove('more'); more.classList.remove('on');
+  if(MOB()) return;
+  const left = d.closest('.left'), bot = document.querySelector('#detail .bot');
+  const room = bot.offsetTop - (left.offsetTop + d.offsetTop) - 36;
+  if(room < 120) return;
+  d.style.maxHeight = room + 'px';
+  for(const [fs, lh] of [[13,1.75],[12.5,1.7],[12,1.65],[11.5,1.6],[11,1.55]]){
+    d.style.fontSize = fs + 'px'; d.style.lineHeight = lh;
+    if(d.scrollHeight <= d.clientHeight + 1) return;
+  }
+  d.style.maxHeight = (room - 34) + 'px';   // leave room for the More button
+  d.classList.add('more'); d.scrollTop = 0; more.classList.add('on'); more.textContent = 'More ↓';
+}
+document.getElementById('d-desc')?.addEventListener('scroll', e=>{ const d = e.target, end = d.scrollTop + d.clientHeight >= d.scrollHeight - 4;
+  d.classList.toggle('more', !end); document.getElementById('d-more').textContent = end ? 'Back to top ↑' : 'More ↓'; }, {passive:true});
+document.getElementById('d-more')?.addEventListener('click', ()=>{ const d = document.getElementById('d-desc'), end = d.scrollTop + d.clientHeight >= d.scrollHeight - 4;
+  d.scrollTo({top: end ? 0 : d.scrollTop + d.clientHeight * .8, behavior:'smooth'}); });
+addEventListener('resize', ()=>{ clearTimeout(window._fitT); window._fitT = setTimeout(()=>{ if(typeof detailOpen!=='undefined' && detailOpen) fitDesc(); }, 150); });
 function setBody(m){
   bodyMode = m; localStorage.setItem('bv-body', m);
   document.querySelectorAll('#settings [data-b]').forEach(b=>b.classList.toggle('on', b.dataset.b===m));
@@ -1127,7 +1158,7 @@ function fill(i){
   const a = ART[i];
   document.getElementById('d-idx').textContent = `${pad(i)} / ${pad(N-1)}`;
   const dt = document.getElementById('d-title'); dt.dataset.text = a.title; dt.dataset.shuffle = 0; ransom(dt, true);
-  tm(document.getElementById('d-desc'), a.desc || 'Words for this piece coming soon.');
+  tm(document.getElementById('d-desc'), a.desc || 'Words for this piece coming soon.'); fitDesc();
   document.getElementById('d-meta').innerHTML =
     [['Type',a.type],['Dimension',a.size],[a.type==='Print'?'Price':'Original',a.price],['Prints',a.id==='lilies'?'—':PRINTS]]
     .map(([k,v])=>`<div><dt class="up">${k}</dt><dd class="tm">${v}</dd></div>`).join('');
