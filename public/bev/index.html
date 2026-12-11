@@ -73,8 +73,8 @@ a{color:inherit;text-decoration:none}
 #skip{display:none}
 #loader p{display:none}
 #bar{transition:opacity .8s}
-body.splash #bar{opacity:0;pointer-events:none}
-body{background:var(--paper)}
+body.splash #bar,body.splash #mBtn{opacity:0;pointer-events:none}
+body{background:var(--chrome,var(--paper));transition:background-color .6s}
 #loader.gone{opacity:0;pointer-events:none}
 
 /* ---------- wordmark band ---------- */
@@ -97,7 +97,7 @@ body{background:var(--paper)}
 
 /* ---------- detail ---------- */
 #detail{position:fixed;inset:0;z-index:50;visibility:hidden;color:var(--fg,#fff);overflow:hidden}
-#detail.open{visibility:visible}
+#detail.open{visibility:visible;background-color:var(--chrome,#888)}
 #detail .bg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(70px) saturate(1.6);transform:scale(1.15);opacity:0;transition:opacity .9s var(--ease)}
 #detail .bg.b{transition-duration:.7s}
 #detail .tint{position:absolute;inset:0;background:rgba(0,0,0,var(--tint,.12));opacity:0;transition:opacity .9s}
@@ -136,9 +136,10 @@ body{background:var(--paper)}
 #fly{position:fixed;z-index:55;left:0;top:0;pointer-events:none;transform-origin:0 0;box-shadow:0 50px 90px -30px rgba(0,0,0,.45)}
 
 /* ---------- list ---------- */
-#list,#about,.view{position:fixed;inset:0;z-index:35;background:var(--paper);opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#list,#about,.view{position:fixed;inset:0;z-index:35;background:transparent;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
 .view.open{opacity:1;visibility:visible;transition:opacity .5s}
 #list.open,#about.open{opacity:1;visibility:visible;transition:opacity .5s}
+#list.open,#about.open,.view.open{background:var(--chrome,var(--paper))}
 /* list: full width, ransom titles, background = the hovered painting's blurred colours */
 #list{color:var(--fg,var(--ink));transition:opacity .5s,visibility 0s .5s,color .5s}
 #list .lbg,#coll .lbg,#about .lbg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(70px) saturate(1.6);opacity:0;transition:opacity .7s;pointer-events:none}
@@ -151,6 +152,7 @@ body{background:var(--paper)}
 #list ul.hov li{filter:blur(6px);opacity:.45}
 #list ul.hov li.on{filter:none;opacity:1}
 #list .peek{position:fixed;left:61vw;top:0;width:min(19.55vw,288px);pointer-events:none;opacity:0;transition:opacity .25s;z-index:2}
+#list .lspace{display:none}
 #list .peek img{width:100%;display:block;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 
 /* ---------- about ---------- */
@@ -241,6 +243,9 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 .cmlink .arr{color:var(--blue);transition:transform .35s var(--out)}
 .cmlink:hover .arr{transform:translateX(6px)}
 #mBtn,#mmenu,#d-story{display:none}
+/* Safari tints its bars from what sits at the screen edges: keep a strip of the page colour just past each edge, above everything */
+.edge{position:fixed;left:0;right:0;height:8px;z-index:999;pointer-events:none;background:var(--chrome,var(--paper))}
+.edge{height:10px;-webkit-mask-image:linear-gradient(transparent,transparent);mask-image:linear-gradient(transparent,transparent)}.edge.t{top:0}.edge.b{bottom:0}
 @media (max-width:699px){
   /* no scroll bars popping in over the work */
   *{scrollbar-width:none}
@@ -251,7 +256,8 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   #bar .logo{font-size:24px}
   #mBtn{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;z-index:41;font-size:20px;color:#fff;mix-blend-mode:difference;padding:4px}
   #mBtn .rn .l.box{background:#D0A773;color:#000}
-  #mmenu{display:flex;flex-direction:column;position:fixed;inset:0;z-index:60;background:var(--blue);color:#fff;padding:70px 22px 28px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+  #mmenu{display:none;flex-direction:column;position:fixed;inset:0;z-index:60;background:var(--blue);color:#fff;padding:70px 22px 28px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+  #mmenu.live{display:flex}
   #mmenu.open{opacity:1;visibility:visible;transition:opacity .4s}
   #mmenu nav{display:flex;flex-direction:column;gap:6px;margin-top:auto;margin-bottom:auto}
   #mmenu nav button{text-align:left;font-size:44px;line-height:1.15;transform:translateY(16px);opacity:0;transition:transform .6s var(--out),opacity .4s}
@@ -265,11 +271,11 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   #band .row{font-size:10px}
 
   /* collections */
-  .view{--fs:clamp(40px,12vw,58px);--tt:calc(54px + var(--fs)*1.12 + 10px);--res:206px;--th:clamp(170px,min(calc(100dvh - var(--tt) - var(--res)),118vw),540px)}
+  .view{--fs:clamp(40px,12vw,58px);--tt:calc(58px + env(safe-area-inset-top));--res:206px;--th:clamp(170px,min(calc(100dvh - var(--tt) - var(--res)),118vw),540px)}
   #coll[data-kind="prints"]{--res:250px}
   .cinfo{top:calc(var(--tt) + var(--th) + 14px);gap:6px}
   #c-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
-  .ctitle{top:56px;left:16px}
+  .ctitle{display:none}
   .csub{display:none}
   .carrow.sym{font-size:28px}.carrow.l{left:6px}.carrow.r{right:6px}
   .cinfo{width:calc(100vw - 32px)}
@@ -308,10 +314,17 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   #detail .desc{max-height:none;overflow:visible;font-size:14px;line-height:1.7;opacity:1}
 
   /* list: titles wrap, no hover preview */
-  #list ul{top:64px;bottom:0;justify-content:flex-start;overflow-y:auto;padding-bottom:40px}
-  #list li{font-size:7.2vw;line-height:1.1;padding:.12em 0}
+  /* the page scrolls, the list stays put: scrolling walks through the titles */
+  #list{overflow-y:auto;overscroll-behavior:contain}
+  #list .lbg,#list .lgrain{position:fixed}
+  #list ul{position:sticky;top:0;left:auto;right:auto;bottom:auto;height:100dvh;padding:calc(62px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));justify-content:center}
+  #list .lspace{display:block}
+  #list li{font-size:min(5.6vw,26px);line-height:1.12;padding:.1em 0}
   #list li .rn{white-space:normal}
-  #list li small,#list .peek{display:none}
+  #list li small{display:none}
+  #list ul.hov li{filter:blur(2.5px);opacity:.5}
+  #list .peek{left:0;width:auto;transform:none!important;pointer-events:auto;transition:opacity .25s,top .45s var(--out),height .45s var(--out)}
+  #list .peek img{width:auto;height:100%;max-width:74vw;object-fit:contain;margin:0 auto}
 
   /* about */
   #about{overflow-y:auto}
@@ -360,7 +373,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 <button id="mBtn" aria-label="Open menu"><span class="rn" data-text="Menu" data-box=".2" data-rot="5" data-jit=".06" data-minbox="1"></span></button>
 <div id="mmenu" aria-hidden="true">
   <button id="mClose" class="sym" aria-label="Close menu">×</button>
-  <nav><button data-go="index"><span class="rn" data-text="Index" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="paintings"><span class="rn" data-text="Paintings" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="prints"><span class="rn" data-text="Prints" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="list"><span class="rn" data-text="List" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="about"><span class="rn" data-text="About" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="contact"><span class="rn" data-text="Contact" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button></nav>
+  <nav><button data-go="paintings"><span class="rn" data-text="Paintings" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="prints"><span class="rn" data-text="Prints" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="list"><span class="rn" data-text="List" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="about"><span class="rn" data-text="About" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="contact"><span class="rn" data-text="Contact" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button></nav>
   <div class="mfoot"><a href="mailto:hello@bevincii.com">hello@bevincii.com</a><span>Art by Beverly Amuchie</span></div>
 </div>
 <aside id="settings">
@@ -432,7 +445,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 </section>
 <div id="toast"></div>
 
-<section id="list"><img class="lbg" alt=""><img class="lbg" alt=""><div class="lgrain"></div><ul></ul><div class="peek"><img alt=""></div></section>
+<section id="list"><img class="lbg" alt=""><img class="lbg" alt=""><div class="lgrain"></div><ul></ul><div class="lspace"></div><div class="peek"><img alt=""></div></section>
 
 <section id="about"><img class="lbg on" src="img/beverly-sm.webp" alt=""><div class="lgrain"></div>
   <div class="wrap">
@@ -464,6 +477,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   </div>
 </section>
 
+<div class="edge t" aria-hidden="true"></div><div class="edge b" aria-hidden="true"></div>
 <div id="cur"><span>View</span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="rough-lg"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
@@ -908,7 +922,7 @@ const loader = document.getElementById('loader'), typed = document.getElementByI
 let introDone = false;
 function startIntro(){
   if(introPhase !== 'wait') return;
-  loader.classList.add('gone'); skipBtn.classList.remove('gone');
+  loader.classList.add('gone'); setTimeout(()=>loader.style.display='none', 700); skipBtn.classList.remove('gone');
   introPhase = 'run'; introStart = performance.now(); planIntro();
 }
 function finishIntro(){
@@ -957,7 +971,16 @@ let curIdx = 0, fromTile = null, tilt = {x:0,y:0,tx:0,ty:0};
 const colorCache = {};
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 let viewChrome = null;
-function chrome(c){ c = c || '#fbfbf9'; document.documentElement.style.setProperty('--chrome', c); themeMeta.setAttribute('content', c); }
+let chromeT = [];
+function chrome(c, cb){
+  if(c && typeof c === 'object'){ cb = c.bot; c = c.top; }
+  c = c || '#fbfbf9'; cb = cb || c; themeMeta.setAttribute('content', c);
+  const root = document.documentElement; root.style.setProperty('--chrome', c);
+  // Safari reads the bar colour when layers change, not when fades finish: nudge it again once they've settled
+  chromeT.forEach(clearTimeout);
+  const kick = ()=>document.querySelectorAll('.edge').forEach(e=>{ e.style.background = e.classList.contains('b') ? cb : c; e.style.display = 'none'; requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.display = '')); });
+  kick(); chromeT = [150, 700, 1400].map(ms=>setTimeout(kick, ms));
+}
 function setViewChrome(c){ viewChrome = c; if(!detailOpen) chrome(c); }
 function tone(src){
   if(colorCache[src]) return Promise.resolve(colorCache[src]);
@@ -969,8 +992,9 @@ function tone(src){
       for(let i=0;i<d.length;i+=4){ r+=d[i]; gg+=d[i+1]; b+=d[i+2]; }
       const n = d.length/4; r/=n; gg/=n; b/=n;
       const L = (0.2126*r + 0.7152*gg + 0.0722*b)/255;
-      res(colorCache[src] = {L, rgb:`rgb(${r|0},${gg|0},${b|0})`});
-    }; im.onerror = ()=>res({L:.5,rgb:'#888'}); im.src = src;
+      const band = (y0,y1)=>{ let a=0,e=0,f=0,m=0; for(let y=y0;y<y1;y++) for(let x=0;x<24;x++){ const i=(y*24+x)*4; a+=d[i]; e+=d[i+1]; f+=d[i+2]; m++; } return `rgb(${a/m|0},${e/m|0},${f/m|0})`; };
+      res(colorCache[src] = {L, rgb:`rgb(${r|0},${gg|0},${b|0})`, top:band(0,8), bot:band(16,24)});
+    }; im.onerror = ()=>res({L:.5,rgb:'#888',top:'#888',bot:'#888'}); im.src = src;
   });
 }
 function fill(i){
@@ -987,7 +1011,7 @@ function fill(i){
 }
 async function applyTone(i){
   const t = await tone(ART[i].sm);
-  if(detailOpen) chrome(t.rgb);
+  if(detailOpen) chrome(t);
   const light = t.L > .7;
   detail.style.setProperty('--fg', light ? '#111' : '#fff');
   detail.style.setProperty('--bgc', light ? '#fff' : '#111');
@@ -1098,17 +1122,39 @@ const ul = list.querySelector('ul'), peek = list.querySelector('.peek'), peekImg
 ul.innerHTML = ART.map((a,i)=>`<li data-i="${i}"><span class="rn" data-text="${a.title}" data-box=".1" data-rot="3" data-jit=".04"></span><small>${a.type} · ${a.price}</small></li>`).join('');
 ul.querySelectorAll('.rn').forEach(el=>ransom(el));
 const pk = {x:0,y:0,tx:0,ty:0}, lbgs = list.querySelectorAll('.lbg'); let lbgN = 0, lOn = null;
-ul.addEventListener('pointerover', async e=>{
-  const li = e.target.closest('li'); if(!li || li === lOn) return;
+ul.addEventListener('pointerover', e=>{ if(!MOB()) lightRow(e.target.closest('li')); });
+async function lightRow(li){
+  if(!li || li === lOn) return;
   if(lOn) lOn.classList.remove('on'); lOn = li; li.classList.add('on'); ul.classList.add('hov');
   const a = ART[li.dataset.i]; peekImg.src = a.sm; peek.style.opacity = 1; Sound.tick();
   // crossfade the blurred colour background, like the detail page
   const next = lbgs[lbgN ^= 1], prev = lbgs[lbgN ^ 1];
   next.src = a.sm; next.classList.add('on'); prev.classList.remove('on');
+  if(MOB()) placePeek(li);
   const t = await tone(a.sm); if(lOn !== li) return;
   list.style.setProperty('--fg', t.L > .7 ? '#111' : '#fff');
-});
-ul.addEventListener('pointerleave', ()=>{ peek.style.opacity = 0; ul.classList.remove('hov'); if(lOn) lOn.classList.remove('on'); lOn = null; });
+  if(list.classList.contains('open')) setViewChrome(t);
+}
+// phones: the picture sits in whichever side of the lit title has more room
+function placePeek(li){
+  const r = li.getBoundingClientRect(), top0 = 58 + 8, bot0 = innerHeight - 16;
+  const above = r.top - top0, below = bot0 - r.bottom, up = above > below;
+  const room = (up ? above : below) - 20, h = Math.max(90, Math.min(room, innerHeight*.42));
+  peek.style.height = h + 'px';
+  peek.style.top = (up ? r.top - 10 - h - (room - h)/2 + 0 : r.bottom + 10 + (room - h)/2) + 'px';
+  peek.style.right = '0';
+}
+const lspace = list.querySelector('.lspace');
+function listScroll(){
+  if(!MOB() || !list.classList.contains('open')) return;
+  lspace.style.height = (ART.length*64) + 'px';
+  const max = list.scrollHeight - list.clientHeight, p = max > 0 ? list.scrollTop/max : 0;
+  const li = ul.children[Math.round(p*(ART.length-1))];
+  if(li !== lOn) lightRow(li);
+}
+list.addEventListener('scroll', listScroll, {passive:true});
+peek.addEventListener('click', ()=>{ if(lOn) lOn.click(); });
+ul.addEventListener('pointerleave', ()=>{ if(MOB()) return; peek.style.opacity = 0; ul.classList.remove('hov'); if(lOn) lOn.classList.remove('on'); lOn = null; });
 list.addEventListener('pointermove', e=>{ pk.tx = (e.clientX - innerWidth*.61)*.08; pk.ty = Math.max(60, Math.min(innerHeight - peek.offsetHeight - 20, e.clientY - peek.offsetHeight/2)); });
 (function pkLoop(){ pk.x += (pk.tx-pk.x)*.16; pk.y += (pk.ty-pk.y)*.16; peek.style.transform = `translate(${pk.x}px,${pk.y}px)`; requestAnimationFrame(pkLoop); })();
 ul.addEventListener('click', e=>{
@@ -1128,7 +1174,8 @@ function setView(v, quiet){
   document.getElementById('contact').classList.toggle('open', v==='contact');
   if(v==='paintings' || v==='prints') openColl(v); else document.getElementById('coll').classList.remove('open');
   if(v!=='index') hideBand();
-  if(v==='about') tone('img/beverly-sm.webp').then(t=>setViewChrome(t.rgb));
+  if(v==='list' && MOB()){ list.scrollTop = 0; lOn = null; requestAnimationFrame(listScroll); }
+  if(v==='about') tone('img/beverly-sm.webp').then(t=>setViewChrome(t));
   else if(v!=='paintings' && v!=='prints') setViewChrome(null);
   if(!quiet) Sound.land(.45);
 }
@@ -1224,7 +1271,7 @@ function showInfo(n){
   desc.textContent = a.desc ? a.desc : (collKind==='prints' ? 'Printed from the original painting.' : a.size!=='—' ? a.size : '');
   // the page takes on the centre painting's colours, like the detail view
   const bgs = coll.querySelectorAll('.lbg'), nx = bgs[cBg ^= 1]; nx.src = a.sm; nx.classList.add('on'); bgs[cBg ^ 1].classList.remove('on');
-  tone(a.sm).then(t=>{ if(collItems[cShown] !== i) return; if(coll.classList.contains('open')) setViewChrome(t.rgb); const light = t.L > .7;
+  tone(a.sm).then(t=>{ if(collItems[cShown] !== i) return; if(coll.classList.contains('open')) setViewChrome(t); const light = t.L > .7;
     coll.style.setProperty('--fg', light ? '#111' : '#fff'); coll.style.setProperty('--bgc', light ? '#fff' : '#111'); });
   const box = document.getElementById('c-buy'); delete box.dataset.i;
   renderBuy(box, i, collKind==='prints' ? 'print' : 'orig');
@@ -1256,10 +1303,16 @@ document.getElementById('cm-sizes').innerHTML = ['8×8','8×10','9×12','10×10'
 document.getElementById('cm-sizes').addEventListener('click', e=>{ const c = e.target.closest('.chip'); if(!c) return; [...c.parentNode.children].forEach(x=>x.classList.toggle('on', x===c)); Sound.tick(); });
 document.getElementById('cm-how').addEventListener('click', e=>{ const c = e.target.closest('.chip'); if(!c) return; [...c.parentNode.children].forEach(x=>x.classList.toggle('on', x===c)); Sound.tick(); });
 const mmenu = document.getElementById('mmenu');
-const setMenu = o=>{ mmenu.classList.toggle('open', o); mmenu.setAttribute('aria-hidden', !o); Sound.unlock(); Sound.land(o ? .5 : .35); };
+let menuT;
+// Safari colours its bars from fixed layers even when they're invisible, so the closed menu leaves the page entirely
+const setMenu = o=>{ clearTimeout(menuT);
+  chrome(o ? '#2B5486' : (detailOpen ? null : viewChrome));
+  if(o){ mmenu.classList.add('live'); requestAnimationFrame(()=>requestAnimationFrame(()=>mmenu.classList.add('open'))); }
+  else { mmenu.classList.remove('open'); menuT = setTimeout(()=>mmenu.classList.remove('live'), 420); }
+  mmenu.setAttribute('aria-hidden', !o); Sound.unlock(); Sound.land(o ? .5 : .35); };
 document.getElementById('mBtn').onclick = ()=>setMenu(true);
 document.getElementById('mClose').onclick = ()=>setMenu(false);
-mmenu.querySelectorAll('[data-go]').forEach(b=>b.onclick = ()=>{ mmenu.classList.remove('open'); mmenu.setAttribute('aria-hidden', true); Sound.unlock(); setView(b.dataset.go); if(b.dataset.go==='index'){ cam.tx = 0; cam.ty = 0; } });
+mmenu.querySelectorAll('[data-go]').forEach(b=>b.onclick = ()=>{ setMenu(false); Sound.unlock(); setView(b.dataset.go); if(b.dataset.go==='index'){ cam.tx = 0; cam.ty = 0; } });
 document.getElementById('toCommission').onclick = ()=>{ Sound.unlock(); setView('commissions'); };
 document.getElementById('toCommission').addEventListener('pointerenter', e=>{ const r = e.currentTarget.querySelector('.rn'); r.dataset.shuffle = (+r.dataset.shuffle||0)+1; ransom(r, true); Sound.tick(); });
 document.getElementById('cm-files').addEventListener('change', e=>{ document.getElementById('cm-list').textContent = [...e.target.files].map(f=>f.name).join(' · '); });
