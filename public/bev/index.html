@@ -529,6 +529,7 @@ ART.forEach(a=>{ a.sm=`img/${a.id}-sm.webp`; a.lg=`img/${a.id}.webp`; });
 const Sound = (()=>{
   let ctx, out, noise, long, on = true;
   const SAMPLES = ['canvas','paper','flip','book','snip'], bufs = {};
+  const vel = ()=> .2 + Math.random()*.3;   // like hi-hat velocities: never full, never the same twice (20–50%)
   function init(){
     if(ctx) return;
     ctx = new (window.AudioContext||window.webkitAudioContext)();
@@ -545,7 +546,7 @@ const Sound = (()=>{
     if(!on) return; init(); const buf = bufs[n]; if(!buf) return;
     const t = ctx.currentTime + .003, src = ctx.createBufferSource(); src.buffer = buf;
     src.playbackRate.value = .94 + Math.random()*.12;          // never exactly the same twice
-    const g = ctx.createGain(); g.gain.value = v;
+    const g = ctx.createGain(); g.gain.value = v*vel();
     let node = src.connect(g);
     if(pan && ctx.createStereoPanner){ const pn = ctx.createStereoPanner(); pn.pan.value = pan; node = node.connect(pn); }
     node.connect(out); src.start(t);
@@ -553,7 +554,7 @@ const Sound = (()=>{
   // a wet brush stroke: darker noise through a moving band, swelling then trailing off, panned the way it moves
   function brush(dir=1, v=1){
     if(!on) return; init();
-    const t = ctx.currentTime + .003, d = .34 + Math.random()*.06;
+    const t = ctx.currentTime + .003, d = .34 + Math.random()*.06; v *= vel();
     const src = ctx.createBufferSource(); src.buffer = long; src.playbackRate.value = .9 + Math.random()*.2;
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
     bp.frequency.setValueAtTime(700, t); bp.frequency.exponentialRampToValueAtTime(2600, t+d*.55); bp.frequency.exponentialRampToValueAtTime(1500, t+d);
@@ -564,7 +565,7 @@ const Sound = (()=>{
   }
   // an eraser: two quick rubs of soft, rubbery noise
   function erase(v=1){
-    if(!on) return; init();
+    if(!on) return; init(); v *= vel();
     [0, .15].forEach((o, k)=>{
       const t = ctx.currentTime + .003 + o, d = .12;
       const src = ctx.createBufferSource(); src.buffer = long; src.playbackRate.value = .55 + k*.1;
@@ -601,13 +602,13 @@ const Sound = (()=>{
     land(v=1){
       if(!on) return; init();
       const t = ctx.currentTime+.005, p = .94 + Math.random()*.12;
-      hit(t, v, p); hit(t+.118, v*.32, p*1.02); hit(t+.198, v*.11, p*1.04);
+      v *= vel(); hit(t, v, p); hit(t+.118, v*.32, p*1.02); hit(t+.198, v*.11, p*1.04);
     },
     tick(){
       if(!on || !ctx || ctx.state!=='running') return;
       const t = ctx.currentTime; const n = ctx.createBufferSource(); n.buffer=noise;
       const hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=5200;
-      const g = ctx.createGain(); g.gain.setValueAtTime(.07,t); g.gain.exponentialRampToValueAtTime(.0001,t+.012);
+      const g = ctx.createGain(); g.gain.setValueAtTime(.07*vel(),t); g.gain.exponentialRampToValueAtTime(.0001,t+.012);
       n.connect(hp).connect(g).connect(out); n.start(t); n.stop(t+.02);
     }
   };
