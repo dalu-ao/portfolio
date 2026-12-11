@@ -528,7 +528,7 @@ ART.forEach(a=>{ a.sm=`img/${a.id}-sm.webp`; a.lg=`img/${a.id}.webp`; });
    ========================================================= */
 const Sound = (()=>{
   let ctx, out, noise, long, on = true;
-  const SAMPLES = ['canvas','paper','flip','book','snip'], bufs = {};
+  const SAMPLES = ['canvas','paper','book','snip'], bufs = {};
   const vel = ()=> .15 + Math.random()*.15;   // like hi-hat velocities: background-quiet, never the same twice (15–30%)
   function init(){
     if(ctx) return;
@@ -1124,7 +1124,7 @@ const bgSrc = (el, i)=>softSrc(el, ART[i].sm);
 let stepN = 0;
 async function openDetail(i, tileEl){
   if(detailOpen) return;
-  Sound.play('canvas', 1);
+  Sound.brush(1, .9);
   detail.scrollTop = 0; setStory(false);
   detailOpen = true; curIdx = i; fromTile = tileEl; hideBand(); cur.classList.remove('big');
   const a = ART[i];
@@ -1160,7 +1160,7 @@ async function openDetail(i, tileEl){
 function closeDetail(){
   if(!detailOpen) return;
   setTimeout(()=>chrome(viewChrome), 0);
-  Sound.play('paper', .9);
+  Sound.play('paper', .63);
   const a = ART[curIdx];
   const to = dImg.getBoundingClientRect();
   const fly = new Image(); fly.id='fly'; fly.src = dImg.currentSrc || dImg.src; document.body.appendChild(fly);
@@ -1180,7 +1180,7 @@ function closeDetail(){
   anim.finished.then(()=>{ detail.classList.remove('open'); fly.remove(); if(target) target.classList.remove('ghost'); detailOpen = false; });
 }
 async function step(d){
-  Sound.brush(1, .9);
+  Sound.brush(1, .405);   // arrows / swipe on the painting screen: kept quiet
   setStory(false);
   curIdx = (curIdx + d + N) % N; const i = curIdx, a = ART[i], me = ++stepN;
   detail.classList.remove('in');
@@ -1292,7 +1292,7 @@ function setView(v, quiet){
 }
 document.querySelectorAll('#bar [data-v]').forEach(b=>{
   b.onclick = ()=>{ Sound.unlock(); setView(b.dataset.v); };
-  b.addEventListener('pointerenter', ()=>{ const r = b.querySelector('.rn'); r.dataset.shuffle = (+r.dataset.shuffle||0) + 1; ransom(r, true); Sound.play('snip', .45); });
+  b.addEventListener('pointerenter', ()=>{ const r = b.querySelector('.rn'); r.dataset.shuffle = (+r.dataset.shuffle||0) + 1; ransom(r, true); Sound.play('snip', .225); });   // menu hover: half as loud
 });
 
 /* =========================================================
@@ -1386,7 +1386,7 @@ function showInfo(n){
     coll.style.setProperty('--fg', light ? '#111' : '#fff'); coll.style.setProperty('--bgc', light ? '#fff' : '#111'); });
   const box = document.getElementById('c-buy'); delete box.dataset.i;
   renderBuy(box, i, collKind==='prints' ? 'print' : 'orig');
-  const nowF = performance.now(); if(nowF - (window._flipT||0) > 140){ window._flipT = nowF; Sound.play('flip', .6); }
+  const nowF = performance.now(); if(nowF - (window._flipT||0) > 260){ window._flipT = nowF; Sound.brush(1, .6); }
 }
 track.addEventListener('pointerdown', e=>{ cDrag = true; cMoved = 0; cLastX = e.clientX; cVel = 0; track.setPointerCapture(e.pointerId); track.classList.add('drag'); });
 track.addEventListener('pointermove', e=>{ if(!cDrag) return; const dx = e.clientX - cLastX; cLastX = e.clientX; cMoved += Math.abs(dx); const v = -dx/(cardW()+gap); cTarget += v; cVel = v*.9; });
