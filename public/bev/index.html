@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Alfa+Slab+One&family=Abril+Fatface&family=Space+Mono:wght@400;700&family=Special+Elite&family=Courier+Prime:wght@400;700&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{
+  --gmat:16px; --cmat:7%;   /* white mat around each painting: grid tiles / carousel cards */
   --ink:#0d0d0d; --paper:#fbfbf9; --card:#ecebe8; --mute:#8b8a86;
   --mono:"Courier Prime",ui-monospace,monospace; --serif:"Instrument Serif",Georgia,serif;
   --blue:#2B5486; --ease:cubic-bezier(.7,0,.2,1); --out:cubic-bezier(.16,1,.3,1);
@@ -57,7 +58,7 @@ a{color:inherit;text-decoration:none}
 .tile .label{display:none;gap:14px;height:18px;align-items:flex-end;padding-bottom:6px;white-space:nowrap;overflow:hidden;color:var(--ink);transition:opacity .35s}
 .tile .label b{font-weight:400;color:var(--mute)}
 .tile .card{position:relative;background:var(--card);overflow:hidden;transform-origin:50% 50%;transition:transform .55s var(--ease) var(--delay,0s)}
-.tile .card img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain;transition:transform .7s var(--out);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.tile .card img{position:absolute;inset:var(--gmat);width:calc(100% - 2*var(--gmat));height:calc(100% - 2*var(--gmat));object-fit:contain;transition:transform .7s var(--out);pointer-events:none;user-select:none;-webkit-user-drag:none}
 .tile:hover .card img{transform:scale(1.045)}
 .tile.ghost .card img,.ccard.ghost img{visibility:hidden}
 #stage.collapsed .tile .card{transform:scaleY(0)}
@@ -212,7 +213,7 @@ body.dl #stage,body.dl .view.open,body.dl #list,body.dl #about{visibility:hidden
 .ctrack{position:absolute;left:0;right:0;top:var(--tt);height:var(--th);perspective:1500px;cursor:grab;touch-action:none}
 .ctrack.drag{cursor:grabbing}
 .ccard{position:absolute;left:50%;top:0;height:100%;aspect-ratio:.82;background:#efeeeb;will-change:transform;cursor:pointer}
-.ccard img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain;pointer-events:none;user-select:none}
+.ccard img{position:absolute;inset:var(--cmat);width:calc(100% - 2*var(--cmat));height:calc(100% - 2*var(--cmat));object-fit:contain;pointer-events:none;user-select:none}
 .cinfo{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--tt) + var(--th) + 24px);width:min(600px,90vw);text-align:center;display:grid;gap:8px;justify-items:center}
 .cinfo .cidx{color:var(--mute)}
 .cinfo h3{font-weight:700;font-size:22px;line-height:1.15}
@@ -246,10 +247,28 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 .cmlink{font-size:clamp(20px,1.8vw,26px);display:inline-flex;align-items:baseline;gap:10px;margin-bottom:22px;border-bottom:2px solid var(--blue);padding-bottom:4px}
 .cmlink .arr{color:var(--blue);transition:transform .35s var(--out)}
 .cmlink:hover .arr{transform:translateX(6px)}
-#mBtn,#mmenu,#d-story{display:none}
+#mBtn,#mmenu,#d-story,#tapSnd{display:none}
+/* a small 5-bar sound wave: flat when off, dancing when on */
+.wave{display:inline-flex;align-items:center;gap:2px;height:14px}
+.wave i{display:block;width:2px;height:3px;background:currentColor;border-radius:1px;transition:height .3s}
+.on .wave i,.wave.hint i{animation:wv 1s ease-in-out infinite}
+.on .wave i:nth-child(2),.wave.hint i:nth-child(2){animation-delay:-.2s}.on .wave i:nth-child(3),.wave.hint i:nth-child(3){animation-delay:-.45s}
+.on .wave i:nth-child(4),.wave.hint i:nth-child(4){animation-delay:-.7s}.on .wave i:nth-child(5),.wave.hint i:nth-child(5){animation-delay:-.1s}
+@keyframes wv{0%,100%{height:3px}50%{height:14px}}
 /* Safari tints its bars from what sits at the screen edges: keep a strip of the page colour just past each edge, above everything */
 .edge{position:fixed;left:0;right:0;height:8px;z-index:999;pointer-events:none;background:var(--chrome,var(--paper))}
 .edge{height:10px;-webkit-mask-image:linear-gradient(transparent,transparent);mask-image:linear-gradient(transparent,transparent)}.edge.t{top:0}.edge.b{bottom:0}
+@media (max-width:699px){
+  :root{--gmat:12.8px;--cmat:5.6%}   /* phones: 20% less white mat */
+  #bar .snd{display:none}
+  #mSnd{position:absolute;left:16px;top:calc(16px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:center;width:44px;height:44px;color:#fff}
+  #mSnd svg{width:26px;height:26px}
+  #tapSnd{display:flex;position:fixed;left:50%;top:calc(50% + 15vw);transform:translateX(-50%);z-index:30;align-items:center;gap:10px;padding:12px 16px;color:var(--ink);text-transform:uppercase;font-size:11px;letter-spacing:.12em;opacity:0;pointer-events:none;transition:opacity .5s}
+  #tapSnd{background:rgba(251,251,249,.88);border-radius:22px}
+  #tapSnd.live{opacity:.85;pointer-events:auto}
+  #tapSnd.live.on{opacity:1}
+  #tapSnd.done{opacity:0 !important;pointer-events:none !important;transition:opacity .35s !important}
+}
 @media (max-width:699px),(pointer:coarse){
   #detail .bg,#list .lbg,#coll .lbg,#about .lbg{filter:none}
   #detail .grain,#list .lgrain,#coll .lgrain,#about .lgrain{display:none}
@@ -368,7 +387,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 <body class="splash">
 
 <div id="loader"><p id="typed">00 / 13</p></div>
-<canvas id="spam"></canvas><button id="skip" class="gone">[ Skip ]</button>
+<canvas id="spam"></canvas><button id="tapSnd" aria-label="Turn sound on"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="lbl">Tap for sound</span></button><button id="skip" class="gone">[ Skip ]</button>
 
 <header id="bar">
   <div class="left">
@@ -380,6 +399,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 </header>
 <button id="mBtn" aria-label="Open menu"><span class="rn" data-text="Menu" data-box=".2" data-rot="5" data-jit=".06" data-minbox="1"></span></button>
 <div id="mmenu" aria-hidden="true">
+  <button id="mSnd" class="snd" aria-label="Turn sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><g class="waves"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="mute"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
   <button id="mClose" class="sym" aria-label="Close menu">×</button>
   <nav><button data-go="paintings"><span class="rn" data-text="Paintings" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="prints"><span class="rn" data-text="Prints" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="list"><span class="rn" data-text="List" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="about"><span class="rn" data-text="About" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button><button data-go="contact"><span class="rn" data-text="Contact" data-box=".16" data-rot="5" data-jit=".06" data-minbox="1"></span></button></nav>
   <div class="mfoot"><a href="mailto:hello@bevincii.com">hello@bevincii.com</a><span>Art by Beverly Amuchie</span></div>
@@ -1006,8 +1026,30 @@ Promise.all([
 setInterval(()=>{ if(introPhase==='run' && !introDone && performance.now()-introStart > burstBase + 1500*SPD) introDone = true; }, 500);
 
 /* ---------- sound toggle ---------- */
-const snd = document.getElementById('snd');
-snd.onclick = ()=>{ Sound.unlock(); snd.classList.toggle('on', Sound.toggle()); snd.setAttribute('aria-label', Sound.on ? 'Mute sound' : 'Unmute sound'); };
+const snd = document.getElementById('snd'), mSnd = document.getElementById('mSnd'), tapSnd = document.getElementById('tapSnd');
+function setSound(v, remember){
+  if(Sound.on !== v) Sound.toggle();
+  snd.classList.toggle('on', v); snd.setAttribute('aria-label', v ? 'Mute sound' : 'Unmute sound');
+  mSnd.classList.toggle('on', v); mSnd.setAttribute('aria-label', v ? 'Mute sound' : 'Turn sound on');
+  tapSnd.classList.toggle('on', v); tapSnd.querySelector('.lbl').textContent = v ? 'Sound on' : 'Tap for sound';
+  if(remember) try{ localStorage.setItem('bv-sound', v ? '1' : '0'); }catch(e){}
+}
+snd.onclick = ()=>{ Sound.unlock(); setSound(!Sound.on, true); };
+mSnd.onclick = ()=>{ Sound.unlock(); setSound(!Sound.on, true); if(Sound.on) Sound.brush(1, .5); };
+// phones start silent: a small "tap for sound" sits under the name while the intro plays, and the menu has the toggle
+tapSnd.querySelector('.wave').classList.add('hint');
+tapSnd.addEventListener('pointerdown', e=>e.stopPropagation());
+tapSnd.onclick = e=>{ e.stopPropagation(); Sound.unlock(); setSound(true, true); Sound.brush(1, .5); tapSnd.classList.add('done'); };
+{ let saved = null; try{ saved = localStorage.getItem('bv-sound'); }catch(e){}
+  if(MOB()) setSound(saved === '1');
+  else setSound(saved !== '0');
+  if(!MOB() || saved === '1') tapSnd.classList.add('done');
+  else {
+    // shows with the intro, stays ~3.5s after it ends so there's time to tap, then fades
+    setTimeout(()=>tapSnd.classList.add('live'), 600);
+    const mo = new MutationObserver(()=>{ if(!document.body.classList.contains('splash')){ mo.disconnect(); tapSnd.classList.add('done'); } });
+    mo.observe(document.body, {attributes:true, attributeFilter:['class']});
+  } }
 
 /* =========================================================
    DETAIL
@@ -1432,6 +1474,21 @@ document.querySelectorAll('.view .rn').forEach(el=>ransom(el));
 tone('img/beverly-sm.webp').then(t=>{ const light = t.L > .7; about.style.setProperty('--fg', light ? '#111' : '#fff'); about.style.setProperty('--bgc', light ? '#fff' : '#111'); }); document.querySelectorAll('.view .tm').forEach(el=>tm(el));
 
 requestAnimationFrame(frame);
+</script>
+<script>
+if(/[?&]tune\b/.test(location.search)){
+  const root = document.documentElement, cs = getComputedStyle(root);
+  const g0 = parseFloat(cs.getPropertyValue('--gmat')), c0 = parseFloat(cs.getPropertyValue('--cmat'));
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:rgba(0,0,0,.82);color:#fff;font:12px/1.5 monospace;padding:10px 12px;border-radius:10px';
+  box.innerHTML = `<label style="display:block">Grid mat <b id="tg">${g0}px</b><input id="tgr" type="range" min="0" max="32" step=".5" value="${g0}" style="width:100%"></label>
+    <label style="display:block;margin-top:6px">Carousel mat <b id="tc">${c0}%</b><input id="tcr" type="range" min="0" max="14" step=".2" value="${c0}" style="width:100%"></label>
+    <div style="opacity:.7;margin-top:4px">Drag to try; tell Claude the two numbers you like.</div>`;
+  document.body.appendChild(box);
+  ['pointerdown','touchstart','wheel'].forEach(ev=>box.addEventListener(ev, e=>e.stopPropagation(), {passive:true}));
+  box.querySelector('#tgr').oninput = e=>{ root.style.setProperty('--gmat', e.target.value+'px'); box.querySelector('#tg').textContent = e.target.value+'px'; };
+  box.querySelector('#tcr').oninput = e=>{ root.style.setProperty('--cmat', e.target.value+'%'); box.querySelector('#tc').textContent = (+e.target.value).toFixed(1)+'%'; };
+}
 </script>
 </body>
 </html>
