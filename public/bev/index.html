@@ -75,6 +75,9 @@ a{color:inherit;text-decoration:none}
 #loader p{display:none}
 #bar{transition:opacity .8s}
 body.splash #bar,body.splash #mBtn{opacity:0;pointer-events:none}
+/* the top bar steps aside while a painting flies open/closed (its see-through blend is costly over moving art), and stays away behind an open painting */
+#mBtn{transition:opacity .35s}
+body.flying #bar,body.flying #mBtn,body.dl #bar,body.dl #mBtn{opacity:0;pointer-events:none;transition:opacity .15s}
 body{background:var(--chrome,var(--paper))}
 #loader.gone{opacity:0;pointer-events:none}
 
@@ -1163,7 +1166,7 @@ function softSrc(el, src){
   tone(src).then(t=>{ if(el.dataset.want === src) el.src = t.soft || src; });
 }
 const bgSrc = (el, i)=>softSrc(el, ART[i].sm);
-let stepN = 0;
+let stepN = 0, openTok = 0;   // openTok: a close during the opening flight cancels the opening's last step
 /* swipe sounds don't repeat forever: in a run of swipes, only the first two make a sound
    (the second a little softer); after a short pause (~1.2s) the next run starts fresh */
 let swN = 0, swT = 0, swPlayed = 0;
@@ -1179,7 +1182,7 @@ async function openDetail(i, tileEl){
   if(detailOpen) return;
   Sound.brush(1, .9);
   detail.scrollTop = 0; setStory(false);
-  detailOpen = true; curIdx = i; fromTile = tileEl; hideBand(); cur.classList.remove('big');
+  detailOpen = true; const tok = ++openTok; curIdx = i; fromTile = tileEl; hideBand(); cur.classList.remove('big'); document.body.classList.add('flying');
   const a = ART[i];
   // collapse the grid into slivers, rippling out from the clicked piece
   const tb = tileEl.getBoundingClientRect(), cx = tb.left+tb.width/2, cy = tb.top+tb.height/2;
@@ -1207,8 +1210,8 @@ async function openDetail(i, tileEl){
     {transform:`translate(${from.x}px,${from.y}px) scale(${from.w/to.width})`},
     {transform:`translate(${to.left}px,${to.top}px) scale(1)`}
   ],{duration:950, easing:'cubic-bezier(.7,0,.2,1)', fill:'forwards'});
-  setTimeout(()=>detail.classList.add('in'), 380);
-  await anim.finished; detail.classList.add('landed'); document.body.classList.add('dl'); fly.remove();
+  setTimeout(()=>{ if(tok === openTok) detail.classList.add('in'); }, 380);
+  await anim.finished; if(tok !== openTok){ fly.remove(); return; } detail.classList.add('landed'); document.body.classList.add('dl'); document.body.classList.remove('flying'); fly.remove();
 }
 function closeDetail(){
   if(!detailOpen) return;
@@ -1218,7 +1221,7 @@ function closeDetail(){
   const to = dImg.getBoundingClientRect();
   const fly = new Image(); fly.id='fly'; fly.src = dImg.currentSrc || dImg.src; document.body.appendChild(fly);
   fly.style.width = to.width+'px'; fly.style.height = to.height+'px';
-  detail.classList.remove('in','landed'); document.body.classList.remove('dl'); bgs.forEach(b=>b.classList.remove('hold'));
+  openTok++; document.body.classList.add('flying'); detail.classList.remove('in','landed'); document.body.classList.remove('dl'); bgs.forEach(b=>b.classList.remove('hold'));
   // land back on the original tile if it's still in view and showing the same piece
   let target = fromTile && fromTile.isConnected && +fromTile.dataset.i===curIdx ? fromTile : [...tiles.values()].map(t=>t.el).find(el=>+el.dataset.i===curIdx && (()=>{const b=el.getBoundingClientRect();return b.left>0&&b.top>0&&b.right<W&&b.bottom<H;})());
   stage.classList.remove('collapsed');
@@ -1230,7 +1233,7 @@ function closeDetail(){
     end = {transform:`translate(${r.x}px,${r.y}px) scale(${r.w/to.width})`};
   } else end = {transform:`translate(${to.left}px,${to.top+40}px) scale(.9)`, opacity:0};
   const anim = fly.animate([{transform:`translate(${to.left}px,${to.top}px) scale(1)`}, end],{duration:850,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
-  anim.finished.then(()=>{ detail.classList.remove('open'); fly.remove(); if(target) target.classList.remove('ghost'); detailOpen = false; });
+  anim.finished.then(()=>{ detail.classList.remove('open'); document.body.classList.remove('flying'); fly.remove(); if(target) target.classList.remove('ghost'); detailOpen = false; });
 }
 async function step(d){
   swipeSound(.405);   // arrows / swipe on the painting screen: kept quiet
