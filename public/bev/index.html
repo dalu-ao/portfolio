@@ -1164,6 +1164,17 @@ function softSrc(el, src){
 }
 const bgSrc = (el, i)=>softSrc(el, ART[i].sm);
 let stepN = 0;
+/* swipe sounds don't repeat forever: in a run of swipes, only the first two make a sound
+   (the second a little softer); after a short pause (~1.2s) the next run starts fresh */
+let swN = 0, swT = 0, swPlayed = 0;
+function swipeSound(v){
+  const now = performance.now();
+  if(now - swT > 1200) swN = 0;
+  swT = now;
+  if(now - swPlayed < 200) return;            // cards flying past in one drag count as one
+  if(++swN > 2) return;
+  swPlayed = now; Sound.brush(1, v * (swN === 2 ? .7 : 1));
+}
 async function openDetail(i, tileEl){
   if(detailOpen) return;
   Sound.brush(1, .9);
@@ -1222,7 +1233,7 @@ function closeDetail(){
   anim.finished.then(()=>{ detail.classList.remove('open'); fly.remove(); if(target) target.classList.remove('ghost'); detailOpen = false; });
 }
 async function step(d){
-  Sound.brush(1, .405);   // arrows / swipe on the painting screen: kept quiet
+  swipeSound(.405);   // arrows / swipe on the painting screen: kept quiet
   setStory(false);
   curIdx = (curIdx + d + N) % N; const i = curIdx, a = ART[i], me = ++stepN;
   detail.classList.remove('in');
@@ -1428,7 +1439,7 @@ function showInfo(n){
     coll.style.setProperty('--fg', light ? '#111' : '#fff'); coll.style.setProperty('--bgc', light ? '#fff' : '#111'); });
   const box = document.getElementById('c-buy'); delete box.dataset.i;
   renderBuy(box, i, collKind==='prints' ? 'print' : 'orig');
-  const nowF = performance.now(); if(nowF - (window._flipT||0) > 260){ window._flipT = nowF; Sound.brush(1, .6); }
+  swipeSound(.6);
 }
 track.addEventListener('pointerdown', e=>{ cDrag = true; cMoved = 0; cLastX = e.clientX; cVel = 0; track.setPointerCapture(e.pointerId); track.classList.add('drag'); });
 track.addEventListener('pointermove', e=>{ if(!cDrag) return; const dx = e.clientX - cLastX; cLastX = e.clientX; cMoved += Math.abs(dx); const v = -dx/(cardW()+gap); cTarget += v; cVel = v*.9; });
