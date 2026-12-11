@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfbf9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noimageindex">
 <meta name="referrer" content="no-referrer">
@@ -18,7 +21,8 @@
   --blue:#2B5486; --ease:cubic-bezier(.7,0,.2,1); --out:cubic-bezier(.16,1,.3,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:12px;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+html{background:var(--chrome,var(--paper));transition:background-color .6s}
+html,body{height:100%;overflow:hidden;color:var(--ink);font-family:var(--mono);font-size:12px;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit;text-transform:inherit}
 a{color:inherit;text-decoration:none}
 .up{text-transform:uppercase}
@@ -70,6 +74,7 @@ a{color:inherit;text-decoration:none}
 #loader p{display:none}
 #bar{transition:opacity .8s}
 body.splash #bar{opacity:0;pointer-events:none}
+body{background:var(--paper)}
 #loader.gone{opacity:0;pointer-events:none}
 
 /* ---------- wordmark band ---------- */
@@ -235,13 +240,16 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
 .cmlink{font-size:clamp(20px,1.8vw,26px);display:inline-flex;align-items:baseline;gap:10px;margin-bottom:22px;border-bottom:2px solid var(--blue);padding-bottom:4px}
 .cmlink .arr{color:var(--blue);transition:transform .35s var(--out)}
 .cmlink:hover .arr{transform:translateX(6px)}
-#mBtn,#mmenu{display:none}
+#mBtn,#mmenu,#d-story{display:none}
 @media (max-width:699px){
+  /* no scroll bars popping in over the work */
+  *{scrollbar-width:none}
+  *::-webkit-scrollbar{display:none;width:0;height:0}
   /* top bar: logo + sound left, Menu right */
-  #bar{grid-template-columns:1fr auto;padding:12px 16px}
+  #bar{grid-template-columns:1fr auto;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
   #bar nav,#bar .right{display:none}
   #bar .logo{font-size:24px}
-  #mBtn{display:block;position:fixed;top:10px;right:14px;z-index:41;font-size:20px;color:#fff;mix-blend-mode:difference;padding:4px}
+  #mBtn{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;z-index:41;font-size:20px;color:#fff;mix-blend-mode:difference;padding:4px}
   #mBtn .rn .l.box{background:#D0A773;color:#000}
   #mmenu{display:flex;flex-direction:column;position:fixed;inset:0;z-index:60;background:var(--blue);color:#fff;padding:70px 22px 28px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
   #mmenu.open{opacity:1;visibility:visible;transition:opacity .4s}
@@ -257,7 +265,10 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   #band .row{font-size:10px}
 
   /* collections */
-  .view{--fs:clamp(40px,12vw,58px);--tt:calc(58px + var(--fs)*1.12 + 14px);--th:clamp(170px,min(calc(100dvh - var(--tt) - var(--res,262px)),92vw),480px)}
+  .view{--fs:clamp(40px,12vw,58px);--tt:calc(54px + var(--fs)*1.12 + 10px);--res:206px;--th:clamp(170px,min(calc(100dvh - var(--tt) - var(--res)),118vw),540px)}
+  #coll[data-kind="prints"]{--res:250px}
+  .cinfo{top:calc(var(--tt) + var(--th) + 14px);gap:6px}
+  #c-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
   .ctitle{top:56px;left:16px}
   .csub{display:none}
   .carrow.sym{font-size:28px}.carrow.l{left:6px}.carrow.r{right:6px}
@@ -266,23 +277,35 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   .chip{padding:6px 8px;font-size:11px}
   .purchase{min-width:0;width:100%}
 
-  /* detail: one scrolling column — title, painting, words, buy */
-  #detail{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:56px 16px 90px}
-  #detail .bg,#detail .tint,#detail .grain{position:fixed}
-  #detail .top{position:fixed;top:0;left:0;right:0;padding:16px;z-index:3}
+  /* detail: one screen, no scrolling — title, painting, a caption strip, buy.
+     Her words slide up as a sheet from "Story". Swipe the painting to move on. */
+  #detail{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;height:100dvh;padding:calc(52px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom))}
+  #detail .top{top:calc(16px + env(safe-area-inset-top));left:16px;right:16px;align-items:center;z-index:6}
+  #d-close{font-size:34px;line-height:1}
   #detail .left{display:contents}
-  #detail > *,#detail .left > *{flex-shrink:0}
-  #detail .left .rv{order:1}
-  #detail h2{font-size:38px;margin-bottom:18px}
-  #detail .art{position:relative;left:auto;top:auto;transform:none;order:2;margin:4px 0 22px;align-self:center}
-  #detail .art img{max-width:calc(100vw - 32px);max-height:62dvh}
-  #detail .left .rv:last-child{order:3}
-  #detail .left .rv:first-child{order:1}
-  #detail .desc{max-height:none;overflow:visible;font-size:13px}
-  #detail .dmeta{position:relative;right:auto;bottom:auto;width:auto;order:4;margin-top:22px}
-  #detail .dmeta dl{font-size:14px}
-  #detail .bot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;z-index:3}
-  #detail .bot .nav{gap:26px}
+  #detail h2{font-size:clamp(26px,8.4vw,36px);line-height:1.05;margin:0}
+  #detail .art{position:relative;left:auto;top:auto;transform:none;min-height:0;height:100%;display:flex;align-items:center;justify-content:center;touch-action:none}
+  #detail .art img{max-width:100%;max-height:100%;width:auto;height:auto}
+  #detail .dmeta{position:relative;right:auto;bottom:auto;width:auto;gap:12px}
+  #detail .dmeta dl{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 14px;font-size:13px;border-top:1px solid color-mix(in srgb,var(--fg,#fff) 35%,transparent);padding-top:10px}
+  #detail .dmeta dl > div:nth-child(4){display:none}
+  #detail .dmeta dt{font-size:10px;margin-bottom:3px}
+  #detail .dmeta .buy{gap:10px;width:100%}
+  #detail .dmeta .buy .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;gap:6px}
+  #detail .dmeta .buy .row::-webkit-scrollbar{display:none}
+  #detail .dmeta .buy .lab{font-size:10px;flex-shrink:0}
+  #detail .dmeta .chip{font-size:11px;padding:6px 9px;flex-shrink:0}
+  #detail .dmeta .purchase{font-size:13px;padding:14px 18px}
+  #detail .bot{position:absolute;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;align-items:center}
+  #detail .bot .nav{gap:30px}
+  #detail .bot .sym{font-size:30px;line-height:1}
+  #d-story{display:block;font-size:12px;letter-spacing:.06em;padding:8px 0}
+  /* the story sheet */
+  #detail .left .rv:last-child{position:absolute;left:0;right:0;bottom:0;z-index:5;max-height:66dvh;overflow-y:auto;padding:24px 18px calc(74px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--bgc,#111) 78%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+    transform:translateY(102%);transition:transform .6s var(--out)}
+  #detail.story .left .rv:last-child{transform:none}
+  #detail .desc{max-height:none;overflow:visible;font-size:14px;line-height:1.7;opacity:1}
 
   /* list: titles wrap, no hover preview */
   #list ul{top:64px;bottom:0;justify-content:flex-start;overflow-y:auto;padding-bottom:40px}
@@ -437,7 +460,7 @@ button:focus-visible,a:focus-visible{outline:none;box-shadow:0 2px 0 var(--blue)
   <div class="dmeta fade"><dl id="d-meta"></dl><div class="buy" id="d-buybox"></div></div>
   <div class="bot fade">
     <div class="nav"><button id="d-prev" class="sym" aria-label="Previous">←</button><button id="d-next" class="sym" aria-label="Next">→</button></div>
-    <a class="pill up" id="d-buy" href="#">Enquire</a>
+    <a class="pill up" id="d-buy" href="#">Enquire</a><button id="d-story" class="up" aria-expanded="false">Story +</button>
   </div>
 </section>
 
@@ -932,6 +955,10 @@ const bgs = [...detail.querySelectorAll('.bg')];
 let curIdx = 0, fromTile = null, tilt = {x:0,y:0,tx:0,ty:0};
 
 const colorCache = {};
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+let viewChrome = null;
+function chrome(c){ c = c || '#fbfbf9'; document.documentElement.style.setProperty('--chrome', c); themeMeta.setAttribute('content', c); }
+function setViewChrome(c){ viewChrome = c; if(!detailOpen) chrome(c); }
 function tone(src){
   if(colorCache[src]) return Promise.resolve(colorCache[src]);
   return new Promise(res=>{
@@ -960,6 +987,7 @@ function fill(i){
 }
 async function applyTone(i){
   const t = await tone(ART[i].sm);
+  if(detailOpen) chrome(t.rgb);
   const light = t.L > .7;
   detail.style.setProperty('--fg', light ? '#111' : '#fff');
   detail.style.setProperty('--bgc', light ? '#fff' : '#111');
@@ -973,7 +1001,7 @@ function shownRect(imgEl, natW, natH){
 async function openDetail(i, tileEl){
   if(detailOpen) return;
   Sound.land(1);
-  detail.scrollTop = 0;
+  detail.scrollTop = 0; setStory(false);
   detailOpen = true; curIdx = i; fromTile = tileEl; hideBand(); cur.classList.remove('big');
   const a = ART[i];
   // collapse the grid into slivers, rippling out from the clicked piece
@@ -1002,6 +1030,7 @@ async function openDetail(i, tileEl){
 }
 function closeDetail(){
   if(!detailOpen) return;
+  setTimeout(()=>chrome(viewChrome), 0);
   Sound.land(.55);
   const a = ART[curIdx];
   const to = dImg.getBoundingClientRect();
@@ -1023,6 +1052,7 @@ function closeDetail(){
 }
 async function step(d){
   Sound.land(.75);
+  setStory(false);
   curIdx = (curIdx + d + N) % N; const a = ART[curIdx];
   detail.classList.remove('in');
   const [on, off] = bgs[0].classList.contains('cur') ? [bgs[1], bgs[0]] : [bgs[0], bgs[1]];
@@ -1040,6 +1070,19 @@ function tiltDetail(dt){
   dImg.style.transform = `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translateZ(0)`;
   const bx = (mouse.x/W - .5)*-40, by = (mouse.y/H - .5)*-30;
   bgs.forEach(b=>b.style.transform = `translate(${bx}px,${by}px) scale(1.15)`);
+}
+const dStory = document.getElementById('d-story');
+const setStory = o=>{ detail.classList.toggle('story', o); dStory.textContent = o ? 'Close −' : 'Story +'; dStory.setAttribute('aria-expanded', o); };
+dStory.onclick = ()=>{ Sound.tick(); setStory(!detail.classList.contains('story')); };
+{ // swipe the painting left/right on phones
+  const art = detail.querySelector('.art'); let sx = null, sy = 0;
+  art.addEventListener('pointerdown', e=>{ if(!MOB()) return; sx = e.clientX; sy = e.clientY; });
+  art.addEventListener('pointerup', e=>{
+    if(sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if(detail.classList.contains('story')){ setStory(false); return; }
+    if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  });
+  art.addEventListener('pointercancel', ()=>sx = null);
 }
 document.getElementById('d-close').onclick = closeDetail;
 document.getElementById('d-next').onclick = ()=>step(1);
@@ -1085,6 +1128,8 @@ function setView(v, quiet){
   document.getElementById('contact').classList.toggle('open', v==='contact');
   if(v==='paintings' || v==='prints') openColl(v); else document.getElementById('coll').classList.remove('open');
   if(v!=='index') hideBand();
+  if(v==='about') tone('img/beverly-sm.webp').then(t=>setViewChrome(t.rgb));
+  else if(v!=='paintings' && v!=='prints') setViewChrome(null);
   if(!quiet) Sound.land(.45);
 }
 document.querySelectorAll('#bar [data-v]').forEach(b=>{
@@ -1179,7 +1224,7 @@ function showInfo(n){
   desc.textContent = a.desc ? a.desc : (collKind==='prints' ? 'Printed from the original painting.' : a.size!=='—' ? a.size : '');
   // the page takes on the centre painting's colours, like the detail view
   const bgs = coll.querySelectorAll('.lbg'), nx = bgs[cBg ^= 1]; nx.src = a.sm; nx.classList.add('on'); bgs[cBg ^ 1].classList.remove('on');
-  tone(a.sm).then(t=>{ if(collItems[cShown] !== i) return; const light = t.L > .7;
+  tone(a.sm).then(t=>{ if(collItems[cShown] !== i) return; if(coll.classList.contains('open')) setViewChrome(t.rgb); const light = t.L > .7;
     coll.style.setProperty('--fg', light ? '#111' : '#fff'); coll.style.setProperty('--bgc', light ? '#fff' : '#111'); });
   const box = document.getElementById('c-buy'); delete box.dataset.i;
   renderBuy(box, i, collKind==='prints' ? 'print' : 'orig');
