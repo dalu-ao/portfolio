@@ -529,7 +529,7 @@ ART.forEach(a=>{ a.sm=`img/${a.id}-sm.webp`; a.lg=`img/${a.id}.webp`; });
 const Sound = (()=>{
   let ctx, out, noise, long, on = true;
   const SAMPLES = ['canvas','paper','flip','book','snip'], bufs = {};
-  const vel = ()=> .2 + Math.random()*.3;   // like hi-hat velocities: never full, never the same twice (20–50%)
+  const vel = ()=> .15 + Math.random()*.15;   // like hi-hat velocities: background-quiet, never the same twice (15–30%)
   function init(){
     if(ctx) return;
     ctx = new (window.AudioContext||window.webkitAudioContext)();
